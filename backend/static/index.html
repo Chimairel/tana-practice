@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Mini-Tana</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 8px;
+            margin: 4px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #243dcf;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .ride {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-sm {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-del {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Mini-Tana Prototype</h1>
+
+    <form id="ride-form">
+        <input id="rider_name" placeholder="Rider name" value="Chimairel" required />
+        <select id="pickup">
+            <option>IT Park</option>
+            <option>Ayala Center Cebu</option>
+            <option>SM City Cebu</option>
+            <option>Mandaue Centro</option>
+        </select>
+        <select id="dropoff">
+            <option>Ayala Center Cebu</option>
+            <option>IT Park</option>
+            <option>SM City Cebu</option>
+            <option>Mandaue Centro</option>
+        </select>
+        <button type="submit">Book Ride (POST /rides)</button>
+    </form>
+
+    <h2>Saved Rides (from PostgreSQL)</h2>
+
+    <input id="driver_name" placeholder="Driver name" value="Kuya Jun" />
+
+    <div id="rides-list">Loading...</div>
+
+    <script>
+
+        async function acceptRide(id) {
+            const driver_name = document.getElementById("driver_name").value;
+            await fetch(`/rides/${id}/accept`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ driver_name }),
+            });
+            loadRides();
+        }
+
+        async function deleteRide(id) {
+            await fetch(`/rides/${id}`, { method: "DELETE" });
+            loadRides();
+        }
+
+        async function loadRides() {
+            const res = await fetch("/rides");
+            const rides = await res.json();
+            const box = document.getElementById("rides-list");
+            box.innerHTML = rides.map(r => `
+        <div class="ride">
+          <strong>#${r.id}: ${r.pickup} &rarr; ${r.dropoff}</strong><br />
+          Rider: ${r.rider_name} | Status: <b>${r.status}</b>
+          ${r.driver_name ? `| Driver: ${r.driver_name}` : ""}
+          <div class="actions">
+            ${r.status === "requested" ? `<button class="btn-sm" onclick="acceptRide(${r.id})">Accept</button>` : ""}
+            <button class="btn-sm btn-del" onclick="deleteRide(${r.id})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+        }
+
+        document.getElementById("ride-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            await fetch("/rides", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    rider_name: document.getElementById("rider_name").value,
+                    pickup: document.getElementById("pickup").value,
+                    dropoff: document.getElementById("dropoff").value,
+                }),
+            });
+            loadRides();
+        });
+
+        loadRides();
+    </script>
+</body>
+
+</html>
