@@ -58,7 +58,7 @@
     <h1>Mini-Tana Prototype</h1>
 
     <form id="ride-form">
-        <input id="rider_name" placeholder="Rider name" value="Chimairel" required />
+        <input id="rider_name" placeholder="Rider name" required />
         <select id="pickup">
             <option>IT Park</option>
             <option>Ayala Center Cebu</option>
@@ -82,6 +82,24 @@
 
     <script>
 
+        async function loadRides() {
+            const res = await fetch("/rides");
+            const rides = await res.json();
+            const box = document.getElementById("rides-list");
+            box.innerHTML = rides.map(r => `
+                <div class="ride">
+                    <strong>#${r.id}: ${r.pickup} &rarr; ${r.dropoff}</strong><br />
+                    Rider: ${r.rider_name} | Status: <b>${r.status}</b> ${r.driver_name ? `| Driver: ${r.driver_name}` : ""}
+                    <div class="actions">
+                        ${r.status === "requested" ? `<button class="btn-sm" onclick="acceptRide(${r.id})">Accept</button>` : ""}
+                        <button class="btn-sm btn-del" onclick="deleteRide(${r.id})">Delete</button>
+                    </div>
+                </div>`
+            ).join("");
+        }
+
+        loadRides();
+
         async function acceptRide(id) {
             const driver_name = document.getElementById("driver_name").value;
             await fetch(`/rides/${id}/accept`, {
@@ -97,22 +115,7 @@
             loadRides();
         }
 
-        async function loadRides() {
-            const res = await fetch("/rides");
-            const rides = await res.json();
-            const box = document.getElementById("rides-list");
-            box.innerHTML = rides.map(r => `
-        <div class="ride">
-          <strong>#${r.id}: ${r.pickup} &rarr; ${r.dropoff}</strong><br />
-          Rider: ${r.rider_name} | Status: <b>${r.status}</b>
-          ${r.driver_name ? `| Driver: ${r.driver_name}` : ""}
-          <div class="actions">
-            ${r.status === "requested" ? `<button class="btn-sm" onclick="acceptRide(${r.id})">Accept</button>` : ""}
-            <button class="btn-sm btn-del" onclick="deleteRide(${r.id})">Delete</button>
-          </div>
-        </div>
-      `).join("");
-        }
+        
 
         document.getElementById("ride-form").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -127,8 +130,6 @@
             });
             loadRides();
         });
-
-        loadRides();
     </script>
 </body>
 

@@ -15,15 +15,24 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+
   api:
     build: ./backend
     environment:
       DATABASE_URL: postgresql://tana:tana@db:5432/mini_tana
+      REDIS_URL: redis://redis:6379/0
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
 
 volumes:
   pgdata:

@@ -7,3 +7,9 @@ class RideCreate(BaseModel):
 
 class RideAccept(BaseModel):
     driver_name: str
+
+class DriverPing(BaseModel):
+    driver_name: str
+    latitude: float
+    longitude: float
+    
